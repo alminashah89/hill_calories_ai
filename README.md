@@ -12,12 +12,14 @@ bash
 Copy
 # Just double-click the file
 open hill_calories_ai.html
+
 Option 2: Deploy to Production
 bash
 Copy
 # Upload to any static host (Vercel, Netlify, GitHub Pages, Cloudflare Pages)
 # Or serve locally:
 npx serve .
+
 📸 Features
 Table
 Feature	Description
@@ -30,11 +32,13 @@ Feature	Description
 📤 Share Results	Web Share API + clipboard fallback
 🎨 Glassmorphism UI	Modern dark theme with gradient accents
 🛠️ Connect Real AI Backend
+
 The frontend includes a simulated API response. To connect your actual nutrition analysis backend:
 Step 1: Replace the simulation function
 Find startAnalysis() in the JavaScript and replace the simulateAPIResponse() call with a real fetch:
 JavaScript
 Copy
+
 async function startAnalysis() {
     if (!currentFile) return;
 
@@ -68,6 +72,7 @@ async function startAnalysis() {
     document.getElementById('results').classList.add('active');
     showToast('Analysis complete!', 'success');
 }
+
 Step 2: Expected API Response Format
 Your backend should return JSON matching this structure:
 JSON
@@ -91,6 +96,7 @@ Copy
     }
   ]
 }
+
 Step 3: Backend Options
 Table
 Service	Use Case	Cost
@@ -100,6 +106,7 @@ Clarifai Food Model	Pre-trained food classifier	Free tier available
 Custom TensorFlow/PyTorch	Self-hosted model	Infrastructure only
 Nutritionix API	Nutrition database lookup	Free tier: 200/day
 USDA FoodData Central	Official nutrition data	Free
+
 📁 Project Structure
 plain
 Copy
@@ -109,6 +116,7 @@ hill-calories-ai/
 └── assets/                    # (Optional) For future expansion
     ├── images/
     └── icons/
+    
 🎨 Customization
 Change Colors
 Edit CSS custom properties in the <style> block:
@@ -122,6 +130,7 @@ Copy
     --text: #f8fafc;           /* Text color */
     --text-muted: #94a3b8;     /* Secondary text */
 }
+
 Change Demo Foods
 Edit the demoFoods array in JavaScript:
 JavaScript
@@ -130,6 +139,7 @@ const demoFoods = [
     { name: "Your Food", calories: 300, protein: 20, carbs: 30, fat: 10, confidence: 95 },
     // ... add more
 ];
+
 🌐 Browser Support
 Table
 Browser	Support
@@ -138,19 +148,23 @@ Safari	✅ Full
 Firefox	✅ Full
 iOS Safari	✅ Full (camera works)
 Android Chrome	✅ Full (camera works)
+
 📱 PWA Ready
 To convert to a Progressive Web App (installable on phones):
 Add a manifest.json file
 Add a service worker for offline support
 Add app icons
 The page already includes viewport and theme-color meta tags for mobile optimization.
+
 🔒 Security Notes
 Image uploads are handled client-side (no server required for the frontend)
 No data collection — images are processed in memory and discarded
 HTTPS required for camera access on production deployments
 CORS headers needed if calling external APIs
+
 📝 License
 MIT License — free for personal and commercial use.
+
 🤝 Contributing
 Fork the project
 Create your feature branch (git checkout -b feature/amazing-feature)
