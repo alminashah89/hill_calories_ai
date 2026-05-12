@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hill Calories AI – Snap. Analyze. Optimize.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --bg: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated background */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Noise texture overlay */
+        .noise {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            margin-bottom: 28px;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+            position: relative;
+        }
+
+        .hero h1 span::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: var(--primary);
+            opacity: 0.2;
+            border-radius: 4px;
+            z-index: -1;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 40px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .upload-zone:hover::before,
+        .upload-zone.dragover::before {
+            opacity: 1;
+        }
+
+        .upload-zone.dragover {
+            border-style: solid;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 28px;
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--bg-glass);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Image Preview */
+        .preview-container {
+            display: none;
+            margin-top: 20px;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .preview-container.active {
+            display: block;
+        }
+
+        .preview-wrapper {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preview-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Analysis Loading */
+        .analysis-loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .analysis-loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .analysis-status {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .analysis-substatus {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin: 20px auto 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .results-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .results-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Calorie Ring */
+        .calorie-ring-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+
+        .calorie-ring {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .calorie-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .calorie-ring-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 8;
+        }
+
+        .calorie-ring-progress {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .calorie-info {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calorie-number {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #fff, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .calorie-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Macro Cards */
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .macro-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .macro-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .macro-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 16px;
+        }
+
+        .macro-protein .macro-icon { background: rgba(239, 68, 68, 0.15); }
+        .macro-carbs .macro-icon { background: rgba(245, 158, 11, 0.15); }
+        .macro-fat .macro-icon { background: rgba(139, 92, 246, 0.15); }
+
+        .macro-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .macro-protein .macro-value { color: #ef4444; }
+        .macro-carbs .macro-value { color: #f59e0b; }
+        .macro-fat .macro-value { color: #8b5cf6; }
+
+        .macro-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .macro-bar {
+            height: 3px;
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .macro-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 1s ease-out 0.5s;
+        }
+
+        .macro-protein .macro-bar-fill { background: #ef4444; }
+        .macro-carbs .macro-bar-fill { background: #f59e0b; }
+        .macro-fat .macro-bar-fill { background: #8b5cf6; }
+
+        /* Food Items List */
+        .food-list {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .food-list-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .food-list-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .food-list-count {
+            background: var(--primary);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .food-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .food-item:last-child {
+            border-bottom: none;
+        }
+
+        .food-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .food-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .food-confidence {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .food-cals {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        /* Action Buttons */
+        .results-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .results-actions .btn {
+            flex: 1;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        /* Features Section */
+        .features {
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .features-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .feature-emoji {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .feature-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            animation: fadeIn 0.6s ease-out 0.4s both;
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-success { border-left: 3px solid var(--primary); }
+        .toast-error { border-left: 3px solid #ef4444; }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .container { padding: 16px 16px 32px; }
+            .hero h1 { font-size: 26px; }
+            .macros-grid { gap: 8px; }
+            .macro-card { padding: 12px 8px; }
+            .macro-value { font-size: 18px; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="noise"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">⛰️</div>
+                <span class="logo-text">Hill Calories</span>
+            </div>
+            <div class="tagline">AI-Powered Nutrition</div>
+        </header>
+
+        <!-- Hero -->
+        <section class="hero">
+            <h1>Snap a meal.<br>Get <span>instant macros</span>.</h1>
+            <p>Upload any food photo and our AI analyzes calories, protein, carbs & fat in seconds.</p>
+        </section>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📸</div>
+            <div class="upload-title">Drop your meal photo</div>
+            <div class="upload-desc">or tap to browse / take a photo</div>
+            <div class="upload-actions">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    <span>📁</span> Choose File
+                </button>
+                <button class="btn btn-secondary" onclick="document.getElementById('cameraInput').click()">
+                    <span>📷</span> Camera
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])">
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleFile(this.files[0])">
+        </div>
+
+        <!-- Image Preview -->
+        <div class="preview-container" id="previewContainer">
+            <div class="preview-wrapper">
+                <img class="preview-img" id="previewImg" alt="Meal preview">
+                <div class="preview-badge">
+                    <span class="dot"></span>
+                    Ready to analyze
+                </div>
+            </div>
+            <div class="preview-actions">
+                <button class="btn btn-primary" id="analyzeBtn" onclick="startAnalysis()">
+                    <span>✨</span> Analyze Meal
+                </button>
+                <button class="btn btn-secondary" onclick="resetUpload()">
+                    <span>🔄</span> New Photo
+                </button>
+            </div>
+        </div>
+
+        <!-- Analysis Loading -->
+        <div class="analysis-loading" id="analysisLoading">
+            <div class="spinner"></div>
+            <div class="analysis-status" id="analysisStatus">Analyzing your meal...</div>
+            <div class="analysis-substatus" id="analysisSubstatus">Detecting food items</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="results-header">
+                <h2>Analysis Complete</h2>
+                <p id="foodName">Grilled Chicken Salad</p>
+            </div>
+
+            <!-- Calorie Ring -->
+            <div class="calorie-ring-container">
+                <div class="calorie-ring">
+                    <svg width="160" height="160" viewBox="0 0 160 160">
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#10b981"/>
+                                <stop offset="100%" style="stop-color:#059669"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="calorie-ring-bg" cx="80" cy="80" r="70"/>
+                        <circle class="calorie-ring-progress" id="calorieRing" cx="80" cy="80" r="70"/>
+                    </svg>
+                    <div class="calorie-info">
+                        <div class="calorie-number" id="calorieNumber">0</div>
+                        <div class="calorie-label">kcal</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Macros -->
+            <div class="macros-grid">
+                <div class="macro-card macro-protein">
+                    <div class="macro-icon">🥩</div>
+                    <div class="macro-value" id="proteinValue">0g</div>
+                    <div class="macro-label">Protein</div>
+                    <div class="macro-bar">
+                        <div class="macro-bar-fill" id="proteinBar"></div>
+                    </div>
+                </div>
+                <div class="macro-card macro-carbs">
+                    <div class="macro-icon">🍚</div>
+                    <div class="macro-value" id="carbsValue">0g</div>
+                    <div class="macro-label">Carbs</div>
+                    <div class="macro-bar">
+                        <div class="macro-bar-fill" id="carbsBar"></div>
+                    </div>
+                </div>
+                <div class="macro-card macro-fat">
+                    <div class="macro-icon">🥑</div>
+                    <div class="macro-value" id="fatValue">0g</div>
+                    <div class="macro-label">Fat</div>
+                    <div class="macro-bar">
+                        <div class="macro-bar-fill" id="fatBar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food Items -->
+            <div class="food-list">
+                <div class="food-list-header">
+                    <div class="food-list-title">
+                        <span>🍽️</span> Detected Items
+                        <span class="food-list-count" id="foodCount">0</span>
+                    </div>
+                </div>
+                <div id="foodItems"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="results-actions">
+                <button class="btn btn-primary" onclick="resetUpload()">
+                    <span>📸</span> Analyze Another
+                </button>
+                <button class="btn btn-secondary" onclick="shareResults()">
+                    <span>📤</span> Share
+                </button>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <section class="features">
+            <h2 class="features-title">Why Hill Calories?</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="feature-emoji">⚡</span>
+                    <h3>Instant Results</h3>
+                    <p>Get full macro breakdown in under 3 seconds</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-emoji">🎯</span>
+                    <h3>96% Accuracy</h3>
+                    <p>Trained on 2M+ food images worldwide</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-emoji">🔒</span>
+                    <h3>Private & Secure</h3>
+                    <p>Your photos are processed locally first</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-emoji">📱</span>
+                    <h3>Mobile First</h3>
+                    <p>Optimized for quick on-the-go logging</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 Hill Calories AI. Built for performance.</p>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">API</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Demo data for simulation
+        const demoFoods = [
+            { name: "Grilled Chicken Breast", calories: 284, protein: 53, carbs: 0, fat: 6, confidence: 98 },
+            { name: "Quinoa Bowl", calories: 222, protein: 8, carbs: 39, fat: 4, confidence: 94 },
+            { name: "Avocado Toast", calories: 350, protein: 12, carbs: 28, fat: 22, confidence: 96 },
+            { name: "Salmon Poke Bowl", calories: 480, protein: 35, carbs: 42, fat: 18, confidence: 97 },
+            { name: "Greek Yogurt Parfait", calories: 210, protein: 18, carbs: 24, fat: 4, confidence: 95 },
+            { name: "Beef Stir Fry", calories: 420, protein: 38, carbs: 18, fat: 22, confidence: 93 },
+        ];
+
+        const statusMessages = [
+            { status: "Scanning image...", sub: "Detecting food regions" },
+            { status: "Identifying items...", sub: "Running object detection" },
+            { status: "Analyzing portions...", sub: "Estimating serving sizes" },
+            { status: "Calculating macros...", sub: "Querying nutrition database" },
+            { status: "Finalizing results...", sub: "Building your report" },
+        ];
+
+        let currentFile = null;
+
+        // Drag and drop
+        const uploadZone = document.getElementById('uploadZone');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => uploadZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => uploadZone.classList.remove('dragover'), false);
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length) handleFile(files[0]);
+        });
+
+        uploadZone.addEventListener('click', (e) => {
+            if (e.target === uploadZone || e.target.closest('.upload-zone') === uploadZone) {
+                if (!e.target.closest('.btn')) {
+                    document.getElementById('fileInput').click();
+                }
+            }
+        });
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Please upload an image file', 'error');
+                return;
+            }
+
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('uploadZone').style.display = 'none';
+                document.getElementById('previewContainer').classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetUpload() {
+            currentFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('cameraInput').value = '';
+            document.getElementById('uploadZone').style.display = 'block';
+            document.getElementById('previewContainer').classList.remove('active');
+            document.getElementById('analysisLoading').classList.remove('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        async function startAnalysis() {
+            if (!currentFile) return;
+
+            document.getElementById('previewContainer').classList.remove('active');
+            document.getElementById('analysisLoading').classList.add('active');
+
+            // Simulate progress
+            let progress = 0;
+            const progressFill = document.getElementById('progressFill');
+            const statusEl = document.getElementById('analysisStatus');
+            const subStatusEl = document.getElementById('analysisSubstatus');
+
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15 + 5;
+                if (progress > 100) progress = 100;
+                progressFill.style.width = progress + '%';
+
+                const statusIndex = Math.min(Math.floor((progress / 100) * statusMessages.length), statusMessages.length - 1);
+                statusEl.textContent = statusMessages[statusIndex].status;
+                subStatusEl.textContent = statusMessages[statusIndex].sub;
+            }, 400);
+
+            // Simulate API call
+            setTimeout(async () => {
+                clearInterval(progressInterval);
+                progressFill.style.width = '100%';
+
+                // In production, replace this with actual API call:
+                // const formData = new FormData();
+                // formData.append('image', currentFile);
+                // const response = await fetch('/api/analyze', {
+                //     method: 'POST',
+                //     body: formData
+                // });
+                // const data = await response.json();
+
+                // Simulate API response
+                const data = await simulateAPIResponse();
+                displayResults(data);
+
+                document.getElementById('analysisLoading').classList.remove('active');
+                document.getElementById('results').classList.add('active');
+                showToast('Analysis complete!', 'success');
+            }, 2500);
+        }
+
+        async function simulateAPIResponse() {
+            // Simulate network delay
+            await new Promise(r => setTimeout(r, 300));
+
+            const food = demoFoods[Math.floor(Math.random() * demoFoods.length)];
+            const items = [
+                { name: food.name, calories: food.calories, confidence: food.confidence },
+                { name: "Mixed Greens", calories: 25, confidence: 89 },
+                { name: "Cherry Tomatoes", calories: 18, confidence: 92 },
+                { name: "Olive Oil Dressing", calories: 60, confidence: 85 },
+            ];
+
+            const totalCalories = items.reduce((sum, item) => sum + item.calories, 0);
+            const totalProtein = Math.floor(food.protein * (0.8 + Math.random() * 0.4));
+            const totalCarbs = Math.floor(food.carbs * (0.8 + Math.random() * 0.4));
+            const totalFat = Math.floor(food.fat * (0.8 + Math.random() * 0.4));
+
+            return {
+                calories: totalCalories,
+                protein: totalProtein,
+                carbs: totalCarbs,
+                fat: totalFat,
+                items: items,
+                foodName: food.name
+            };
+        }
+
+        function displayResults(data) {
+            document.getElementById('foodName').textContent = data.foodName;
+            document.getElementById('foodCount').textContent = data.items.length;
+
+            // Animate calorie ring
+            const ring = document.getElementById('calorieRing');
+            const circumference = 2 * Math.PI * 70; // r=70
+            const offset = circumference - (Math.min(data.calories / 800, 1) * circumference);
+
+            setTimeout(() => {
+                ring.style.strokeDashoffset = offset;
+            }, 100);
+
+            // Animate calorie number
+            animateNumber('calorieNumber', 0, data.calories, 1500);
+
+            // Set macro values
+            document.getElementById('proteinValue').textContent = data.protein + 'g';
+            document.getElementById('carbsValue').textContent = data.carbs + 'g';
+            document.getElementById('fatValue').textContent = data.fat + 'g';
+
+            // Animate macro bars
+            const totalMacros = data.protein + data.carbs + data.fat;
+            setTimeout(() => {
+                document.getElementById('proteinBar').style.width = (data.protein / totalMacros * 100) + '%';
+                document.getElementById('carbsBar').style.width = (data.carbs / totalMacros * 100) + '%';
+                document.getElementById('fatBar').style.width = (data.fat / totalMacros * 100) + '%';
+            }, 500);
+
+            // Render food items
+            const itemsContainer = document.getElementById('foodItems');
+            itemsContainer.innerHTML = data.items.map(item => `
+                <div class="food-item">
+                    <div>
+                        <div class="food-name">${item.name}</div>
+                        <div class="food-confidence">${item.confidence}% confidence</div>
+                    </div>
+                    <div class="food-cals">${item.calories} kcal</div>
+                </div>
+            `).join('');
+        }
+
+        function animateNumber(id, start, end, duration) {
+            const el = document.getElementById(id);
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(start + (end - start) * easeOut);
+                el.textContent = current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = type === 'success' ? `✅ ${message}` : `❌ ${message}`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function shareResults() {
+            const calories = document.getElementById('calorieNumber').textContent;
+            const protein = document.getElementById('proteinValue').textContent;
+            const carbs = document.getElementById('carbsValue').textContent;
+            const fat = document.getElementById('fatValue').textContent;
+
+            const text = `🍽️ Hill Calories AI Analysis\n\n🔥 ${calories} kcal\n🥩 Protein: ${protein}\n🍚 Carbs: ${carbs}\n🥑 Fat: ${fat}\n\nAnalyze your meals at hillcalories.ai`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Meal Analysis',
+                    text: text
+                });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Results copied to clipboard!', 'success');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
